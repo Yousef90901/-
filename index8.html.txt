@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق مهندس زراعي</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts - Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .page {
+            display: none;
+        }
+        .active-page {
+            display: block;
+        }
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .form-container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        .dashboard-header {
+            background-color: #2c5e46;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-primary {
+            background-color: #2c5e46;
+            border-color: #2c5e46;
+        }
+        .btn-primary:hover {
+            background-color: #1e4231;
+            border-color: #1e4231;
+        }
+        .card-img-top {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .chat-box {
+            height: 400px;
+            border: 1px solid #ddd;
+            border-radius: 0.5rem;
+            overflow-y: scroll;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: #fafafa;
+        }
+        .chat-message-row {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 1rem;
+        }
+        .chat-message-row.sent {
+            justify-content: flex-end;
+        }
+        .chat-message-row.received {
+            justify-content: flex-start;
+        }
+        .chat-bubble {
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+        .chat-bubble.sent {
+            background-color: #dcf8c6;
+        }
+        .chat-bubble.received {
+            background-color: #ffffff;
+            border: 1px solid #eee;
+        }
+        .chat-image {
+            max-width: 200px;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+        .admin-sidebar {
+            background-color: #343a40;
+            color: white;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+        .admin-sidebar .nav-link {
+            color: #adb5bd;
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+        }
+        .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active {
+            color: white;
+            background-color: #495057;
+        }
+        #cart-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1030;
+        }
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+        }
+        .star-rating .fa-star {
+            cursor: pointer;
+            color: #ccc;
+        }
+        .star-rating .fa-star.filled {
+            color: #ffc107;
+        }
+        .notification-indicator {
+           transform: translate(50%, -50%);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div id="app">
+
+        <!-- Login Page -->
+        <div id="login-page" class="page active-page">
+            <div class="login-container">
+                <div class="form-container text-center">
+                    <img src="https://placehold.co/100x100/2c5e46/FFFFFF?text=شعار" class="mb-4 rounded-circle" alt="شعار التطبيق">
+                    <h3>تسجيل الدخول</h3>
+                    <p class="text-muted">أهلاً بك في منصة الدعم الزراعي</p>
+                    <form id="login-form">
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="login-email" placeholder="البريد الإلكتروني" required>
+                            <label for="login-email">البريد الإلكتروني</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="password" class="form-control" id="login-password" placeholder="كلمة المرور" required>
+                            <label for="login-password">كلمة المرور</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2">دخول</button>
+                    </form>
+                    <p class="mt-3">ليس لديك حساب؟ <a href="#" id="go-to-register">سجل الآن</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="register-page" class="page">
+             <div class="login-container">
+                <div class="form-container">
+                    <h3 class="text-center">إنشاء حساب جديد</h3>
+                    <form id="register-form">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="register-name" placeholder="الاسم الكامل" required>
+                            <label for="register-name">الاسم الكامل</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="register-email" placeholder="البريد الإلكتروني" required>
+                            <label for="register-email">البريد الإلكتروني</label>
+                        </div>
+                         <div class="form-floating mb-3">
+                            <input type="password" class="form-control" id="register-password" placeholder="كلمة المرور" required>
+                            <label for="register-password">كلمة المرور</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="tel" class="form-control" id="register-phone" placeholder="رقم الهاتف" required>
+                            <label for="register-phone">رقم الهاتف</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="register-province" placeholder="المحافظة" required>
+                            <label for="register-province">المحافظة</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <select class="form-select" id="register-role" required>
+                                <option value="" selected disabled>اختر نوع الحساب</option>
+                                <option value="farmer">مزارع</option>
+                                <option value="engineer">مهندس زراعي</option>
+                            </select>
+                             <label for="register-role">نوع الحساب</label>
+                        </div>
+                        <div class="form-floating mb-3" id="specialty-field" style="display: none;">
+                            <input type="text" class="form-control" id="register-specialty" placeholder="التخصص (مثال: وقاية نبات)">
+                            <label for="register-specialty">التخصص</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2">تسجيل</button>
+                    </form>
+                    <p class="mt-3 text-center">لديك حساب بالفعل؟ <a href="#" id="go-to-login">تسجيل الدخول</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Farmer Dashboard -->
+        <div id="farmer-dashboard-page" class="page">
+            <div class="container py-4">
+                 <div class="dashboard-header">
+                    <h4 id="farmer-welcome">أهلاً بك، </h4>
+                    <div>
+                        <button class="btn btn-light position-relative me-2" id="farmer-inbox-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle notification-indicator" id="farmer-inbox-indicator" style="display: none;">
+                            </span>
+                        </button>
+                        <button class="btn btn-light me-2" id="farmer-profile-btn"><i class="fas fa-user"></i> ملفي الشخصي</button>
+                        <button class="btn btn-danger" id="logout-btn-1"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                    </div>
+                </div>
+                <h5>لوحة تحكم المزارع</h5>
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 text-center">
+                            <div class="card-body d-flex flex-column">
+                                <i class="fas fa-hand-holding-medical fa-3x text-success mb-3"></i>
+                                <h5 class="card-title">طلب استشارة</h5>
+                                <p class="card-text">اختر مهندسًا واحصل على استشارة فورية.</p>
+                                <button class="btn btn-success mt-auto" id="request-consultation-btn" data-bs-toggle="modal" data-bs-target="#engineerListModal">اطلب الآن</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 text-center">
+                            <div class="card-body d-flex flex-column">
+                                <i class="fas fa-store fa-3x text-primary mb-3"></i>
+                                <h5 class="card-title">المتجر الزراعي</h5>
+                                <p class="card-text">تصفح واشترِ المنتجات والمبيدات الزراعية.</p>
+                                <button class="btn btn-primary mt-auto" id="go-to-shop-btn">تسوق الآن</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-lg-4">
+                         <div class="card h-100 text-center">
+                            <div class="card-body d-flex flex-column">
+                                <i class="fas fa-history fa-3x text-info mb-3"></i>
+                                <h5 class="card-title">استشاراتي</h5>
+                                <p class="card-text">عرض سجل الاستشارات الحالية والسابقة.</p>
+                                <button class="btn btn-info text-white mt-auto" id="view-my-consultations-btn">عرض الاستشارات</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engineer Dashboard -->
+        <div id="engineer-dashboard-page" class="page">
+             <div class="container py-4">
+                 <div class="dashboard-header">
+                    <h4 id="engineer-welcome">أهلاً بك، مهندس </h4>
+                     <div>
+                        <button class="btn btn-light position-relative me-2" id="engineer-inbox-btn">
+                            <i class="fas fa-bell"></i>
+                             <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle notification-indicator" id="engineer-inbox-indicator" style="display: none;">
+                            </span>
+                        </button>
+                        <button class="btn btn-light me-2" id="engineer-profile-btn"><i class="fas fa-user"></i> ملفي الشخصي</button>
+                        <button class="btn btn-danger" id="logout-btn-2"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                    </div>
+                </div>
+                 <div class="row g-3">
+                    <div class="col-md-6">
+                        <h5>طلبات الاستشارة الواردة</h5>
+                        <div id="consultation-requests-container" class="list-group">
+                            <p class="text-muted">لا توجد طلبات استشارة حالياً.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                         <h5>استشاراتي النشطة</h5>
+                         <div id="engineer-active-consultations" class="list-group">
+                              <p class="text-muted">لا توجد استشارات نشطة حالياً.</p>
+                         </div>
+                    </div>
+                 </div>
+                 <div class="card text-center mt-4">
+                    <div class="card-body">
+                        <i class="fas fa-store fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">المتجر الزراعي</h5>
+                        <p class="card-text">تصفح المنتجات المتاحة في المنصة.</p>
+                        <button class="btn btn-primary" id="engineer-go-to-shop-btn">الذهاب للمتجر</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard-page" class="page">
+            <div class="d-flex">
+                <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse vh-100" id="admin-sidebar">
+                    <div class="position-sticky pt-3">
+                        <h5 class="text-white px-3">لوحة التحكم</h5>
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link admin-nav active" href="#" data-target="admin-main-view"><i class="fas fa-tachometer-alt fa-fw me-2"></i> نظرة عامة</a>
+                            </li>
+                             <li class="nav-item">
+                                <a class="nav-link admin-nav" href="#" data-target="admin-db-view"><i class="fas fa-database fa-fw me-2"></i> إدارة قاعدة البيانات</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link admin-nav" href="#" data-target="admin-approvals-view"><i class="fas fa-check-circle fa-fw me-2"></i> طلبات الموافقة <span class="badge bg-danger" id="approvals-badge"></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link admin-nav" href="#" data-target="admin-products-view"><i class="fas fa-box-open fa-fw me-2"></i> إدارة المنتجات</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link admin-nav" href="#" data-target="admin-orders-view"><i class="fas fa-shopping-basket fa-fw me-2"></i> إدارة الطلبات <span class="badge bg-warning" id="orders-badge"></span></a>
+                            </li>
+                             <li class="nav-item">
+                                <a class="nav-link admin-nav" href="#" data-target="admin-users-view"><i class="fas fa-users fa-fw me-2"></i> إدارة المستخدمين</a>
+                            </li>
+                             <li class="nav-item">
+                                <a class="nav-link admin-nav" href="#" data-target="admin-notifications-view"><i class="fas fa-bullhorn fa-fw me-2"></i> الإشعارات</a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+        
+                <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                    <div class="dashboard-header">
+                        <h1 class="h2 text-white" id="admin-view-title">نظرة عامة</h1>
+                        <div>
+                            <button class="btn btn-light me-2" id="admin-profile-btn"><i class="fas fa-user"></i> ملف المدير</button>
+                            <button class="btn btn-danger" id="logout-btn-3"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                        </div>
+                    </div>
+
+                    <!-- Admin Views -->
+                    <div class="admin-view active-page" id="admin-main-view">
+                        <div class="row">
+                           <div class="col-md-3"> <div class="card text-white bg-primary mb-3"> <div class="card-body"> <h5 class="card-title">إجمالي المستخدمين</h5> <p class="card-text fs-3" id="total-users-stat">0</p> </div> </div> </div>
+                           <div class="col-md-3"> <div class="card text-white bg-success mb-3"> <div class="card-body"> <h5 class="card-title">إجمالي المنتجات</h5> <p class="card-text fs-3" id="total-products-stat">0</p> </div> </div> </div>
+                           <div class="col-md-3"> <div class="card text-white bg-info mb-3"> <div class="card-body"> <h5 class="card-title">إجمالي الاستشارات</h5> <p class="card-text fs-3" id="total-consultations-stat">0</p> </div> </div> </div>
+                           <div class="col-md-3"> <div class="card text-white bg-warning mb-3"> <div class="card-body"> <h5 class="card-title">إجمالي المبيعات</h5> <p class="card-text fs-3" id="total-sales-stat">0 د.ع</p> </div> </div> </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-view" id="admin-db-view">
+                         <h4>عرض جداول قاعدة البيانات (IndexedDB)</h4>
+                         <p>هنا يمكنك عرض البيانات الخام المخزنة في المتصفح.</p>
+                         <div class="accordion" id="db-accordion"></div>
+                    </div>
+                    
+                    <div class="admin-view" id="admin-approvals-view">
+                        <h4>طلبات تسجيل المهندسين الجديدة</h4>
+                        <div id="approval-list" class="table-responsive"></div>
+                    </div>
+
+                    <div class="admin-view" id="admin-products-view">
+                         <h4>إدارة المنتجات</h4>
+                         <button class="btn btn-success mb-3" id="add-product-btn" data-bs-toggle="modal" data-bs-target="#productModal"><i class="fas fa-plus"></i> إضافة منتج جديد</button>
+                         <div id="product-list" class="table-responsive"></div>
+                    </div>
+
+                    <div class="admin-view" id="admin-orders-view">
+                         <h4>إدارة طلبات المتجر</h4>
+                         <div id="order-list" class="table-responsive"></div>
+                    </div>
+
+                    <div class="admin-view" id="admin-users-view">
+                         <h4>إدارة المستخدمين</h4>
+                         <div id="user-list" class="table-responsive"></div>
+                    </div>
+
+                    <div class="admin-view" id="admin-notifications-view">
+                         <h4>إرسال إشعارات جماعية</h4>
+                         <div class="card"> <div class="card-body"> <div class="mb-3"> <label for="notification-message" class="form-label">نص الإشعار</label> <textarea class="form-control" id="notification-message" rows="3"></textarea> </div> <button class="btn btn-primary" id="send-notification-btn">إرسال للجميع</button> </div> </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Other Pages (Shop, Chat, Profile etc.) -->
+        <div id="shop-page" class="page">
+             <div class="container py-4">
+                 <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3>المتجر الزراعي</h3>
+                    <button class="btn btn-secondary" id="back-to-dashboard-btn"><i class="fas fa-arrow-right"></i> عودة للوحة التحكم</button>
+                 </div>
+                 <div id="shop-products-container" class="row g-4"></div>
+                 <button id="cart-btn" class="btn btn-primary btn-lg rounded-circle shadow" data-bs-toggle="modal" data-bs-target="#cartModal">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge rounded-pill bg-danger cart-count">0</span>
+                 </button>
+             </div>
+        </div>
+        
+        <div id="chat-page" class="page">
+             <div class="container py-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 id="chat-with-name">محادثة مع ...</h3>
+                    <div>
+                        <button class="btn btn-success" id="end-consultation-btn">إنهاء الاستشارة</button>
+                        <button class="btn btn-secondary" id="back-from-chat-btn"><i class="fas fa-arrow-right"></i> عودة</button>
+                    </div>
+                 </div>
+                 <div class="card">
+                     <div class="card-body">
+                        <div class="chat-box" id="chat-box"></div>
+                        <form id="chat-form" class="mt-2">
+                           <div class="input-group">
+                                <input type="text" id="chat-message-input" class="form-control" placeholder="اكتب رسالتك..." required>
+                                <label for="chat-image-upload" class="btn btn-info text-white"><i class="fas fa-paperclip"></i></label>
+                                <input type="file" id="chat-image-upload" accept="image/*" class="d-none">
+                                <button type="submit" class="btn btn-primary">إرسال</button>
+                            </div>
+                        </form>
+                     </div>
+                 </div>
+             </div>
+        </div>
+    </div> <!-- End of #app -->
+
+    <!-- Modals -->
+
+    <!-- Engineer List Modal -->
+    <div class="modal fade" id="engineerListModal" tabindex="-1" aria-labelledby="engineerListModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="engineerListModalLabel">اختر مهندسًا لطلب استشارة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="engineer-list-modal-body">
+                    <!-- Engineer list will be populated here by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="cartModalLabel">سلة التسوق</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="cart-items-container">
+            <!-- Cart items will be here -->
+          </div>
+          <div class="modal-footer d-flex justify-content-between">
+            <div><strong>الإجمالي:</strong> <span id="cart-total">0</span> د.ع</div>
+            <button type="button" class="btn btn-primary" id="submit-order-btn">إرسال الطلب للمدير</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Consultations History Modal -->
+    <div class="modal fade" id="consultationsModal" tabindex="-1" aria-labelledby="consultationsModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="consultationsModalLabel">سجل الاستشارات</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="consultations-history-body">
+             <!-- History will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Modal for Add/Edit -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalLabel">إضافة/تعديل منتج</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="product-form">
+                        <input type="hidden" id="product-id">
+                        <input type="hidden" id="product-image-base64">
+                        <div class="mb-3"> <label for="product-name" class="form-label">اسم المنتج</label> <input type="text" class="form-control" id="product-name" required> </div>
+                        <div class="mb-3"> <label for="product-description" class="form-label">وصف المنتج</label> <textarea class="form-control" id="product-description" rows="3" required></textarea> </div>
+                        <div class="mb-3"> <label for="product-price" class="form-label">السعر</label> <input type="number" class="form-control" id="product-price" required> </div>
+                        <div class="mb-3"> <label for="product-image-upload" class="form-label">صورة المنتج</label> <input type="file" class="form-control" id="product-image-upload" accept="image/*"> </div>
+                        <img id="product-image-preview" src="#" alt="معاينة الصورة" class="img-fluid rounded mb-2" style="display:none; max-height: 200px;"/>
+                        <button type="submit" class="btn btn-primary w-100">حفظ المنتج</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profile Modal -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="profileModalLabel">الملف الشخصي</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+              <form id="profile-form">
+                  <div class="text-center mb-3">
+                      <img src="https://placehold.co/120x120/2c5e46/FFFFFF?text=صورة" id="profile-img-preview" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover;" alt="Profile Picture">
+                      <input type="file" id="profile-img-upload" class="d-none" accept="image/*">
+                      <button type="button" class="btn btn-link" id="change-profile-pic-btn">تغيير الصورة</button>
+                  </div>
+                   <div class="mb-3"> <label for="profile-name" class="form-label">الاسم</label> <input type="text" class="form-control" id="profile-name"> </div>
+                   <div class="mb-3"> <label for="profile-province" class="form-label">المحافظة</label> <input type="text" class="form-control" id="profile-province"> </div>
+                   <div class="mb-3" id="profile-specialty-container" style="display:none;"> <label for="profile-specialty" class="form-label">التخصص</label> <input type="text" class="form-control" id="profile-specialty" disabled> </div>
+                   <div class="mb-3" id="profile-rating-container" style="display:none;"> <label class="form-label">التقييم العام</label> <p id="profile-rating" class="fs-5">N/A</p> </div>
+              </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+            <button type="button" class="btn btn-primary" id="save-profile-btn">حفظ التغييرات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Rating Modal -->
+    <div class="modal fade" id="ratingModal" tabindex="-1" aria-labelledby="ratingModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="ratingModalLabel">تقييم الاستشارة</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+              <p>يرجى تقييم المهندس <strong id="rating-engineer-name"></strong>.</p>
+              <div class="text-center my-3 fs-3 star-rating" id="star-rating">
+                  <i class="far fa-star" data-value="1"></i>
+                  <i class="far fa-star" data-value="2"></i>
+                  <i class="far fa-star" data-value="3"></i>
+                  <i class="far fa-star" data-value="4"></i>
+                  <i class="far fa-star" data-value="5"></i>
+              </div>
+              <input type="hidden" id="rating-consultation-id">
+              <input type="hidden" id="rating-engineer-id">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="submit-rating-btn" disabled>إرسال التقييم</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- Main Application Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATABASE SETUP (IndexedDB) ---
+            let db;
+            const DB_NAME = "AgriAppDB";
+            const DB_VERSION = 3; 
+
+            function initDB() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                    request.onerror = (event) => {
+                        console.error("Database error:", event.target.errorCode);
+                        reject("Database error");
+                    };
+
+                    request.onsuccess = (event) => {
+                        db = event.target.result;
+                        console.log("Database opened successfully");
+                        resolve(db);
+                    };
+
+                    request.onupgradeneeded = (event) => {
+                        let db = event.target.result;
+                        
+                        if (!db.objectStoreNames.contains('users')) {
+                            const usersStore = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+                            usersStore.createIndex('email', 'email', { unique: true });
+                            usersStore.createIndex('role', 'role', { unique: false });
+                            usersStore.createIndex('approved', 'approved', { unique: false });
+                        }
+                        if (!db.objectStoreNames.contains('products')) {
+                            db.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
+                        }
+                        if (!db.objectStoreNames.contains('consultations')) {
+                            const consultStore = db.createObjectStore('consultations', { keyPath: 'id', autoIncrement: true });
+                            consultStore.createIndex('farmerId', 'farmerId', { unique: false });
+                            consultStore.createIndex('engineerId', 'engineerId', { unique: false });
+                            consultStore.createIndex('status', 'status', { unique: false });
+                        }
+                        if (!db.objectStoreNames.contains('messages')) {
+                            const messagesStore = db.createObjectStore('messages', { keyPath: 'id', autoIncrement: true });
+                            if (!messagesStore.indexNames.contains('chatRoomId')) {
+                                messagesStore.createIndex('chatRoomId', 'chatRoomId', { unique: false });
+                            }
+                        }
+                        if (!db.objectStoreNames.contains('ratings')) {
+                            const ratingsStore = db.createObjectStore('ratings', { keyPath: 'id', autoIncrement: true });
+                            ratingsStore.createIndex('engineerId', 'engineerId', { unique: false });
+                            ratingsStore.createIndex('consultationId', 'consultationId', { unique: true });
+                        }
+                        if (!db.objectStoreNames.contains('orders')) {
+                            const ordersStore = db.createObjectStore('orders', { keyPath: 'id', autoIncrement: true });
+                            ordersStore.createIndex('farmerId', 'farmerId', { unique: false });
+                            ordersStore.createIndex('status', 'status', { unique: false });
+                        }
+                    };
+                });
+            }
+
+
+            // --- UI & PAGE NAVIGATION ---
+            const pages = document.querySelectorAll('.page');
+            const adminViews = document.querySelectorAll('.admin-view');
+            const profileModal = new bootstrap.Modal(document.getElementById('profileModal'));
+            const engineerListModal = new bootstrap.Modal(document.getElementById('engineerListModal'));
+            const cartModal = new bootstrap.Modal(document.getElementById('cartModal'));
+            const consultationsModal = new bootstrap.Modal(document.getElementById('consultationsModal'));
+            const ratingModal = new bootstrap.Modal(document.getElementById('ratingModal'));
+            const productModal = new bootstrap.Modal(document.getElementById('productModal'));
+
+            
+            function showPage(pageId) {
+                pages.forEach(page => page.classList.remove('active-page'));
+                document.getElementById(pageId)?.classList.add('active-page');
+            }
+            
+            function showAdminView(viewId) {
+                 adminViews.forEach(view => view.classList.remove('active-page'));
+                 const newView = document.getElementById(viewId);
+                 if(newView) {
+                    newView.classList.add('active-page');
+                    document.getElementById('admin-view-title').textContent = document.querySelector(`.admin-nav[data-target="${viewId}"]`).textContent.trim();
+                 }
+            }
+
+            // Navigation Links
+            document.getElementById('go-to-register').addEventListener('click', (e) => { e.preventDefault(); showPage('register-page'); });
+            document.getElementById('go-to-login').addEventListener('click', (e) => { e.preventDefault(); showPage('login-page'); });
+            
+            // Logout buttons
+            document.querySelectorAll('[id^="logout-btn"]').forEach(btn => btn.addEventListener('click', logout));
+            
+            // --- AUTHENTICATION & SESSION ---
+            const ADMIN_EMAIL = "ylaaabbjy@gmail.com";
+            const ADMIN_PASS = "Yousef9090";
+
+            function getCurrentUser() {
+                try {
+                    const user = sessionStorage.getItem('currentUser');
+                    return user ? JSON.parse(user) : null;
+                } catch (e) { return null; }
+            }
+
+            function setCurrentUser(user) {
+                sessionStorage.setItem('currentUser', JSON.stringify(user));
+            }
+            
+            function logout() {
+                sessionStorage.clear();
+                showPage('login-page');
+            }
+            
+            document.getElementById('login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+
+                if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
+                    setCurrentUser({ id: 0, email: ADMIN_EMAIL, role: 'admin', name: 'المدير العام' });
+                    navigateToDashboard(getCurrentUser());
+                    return;
+                }
+
+                const transaction = db.transaction('users', 'readonly');
+                const store = transaction.objectStore('users');
+                const index = store.index('email');
+                const request = index.get(email);
+
+                request.onsuccess = () => {
+                    const user = request.result;
+                    if (user && user.password === password) {
+                         if (user.role === 'engineer' && !user.approved) { alert('حسابك قيد المراجعة.'); return; }
+                         if(user.banned){ alert('لقد تم حظر حسابك.'); return; }
+                         setCurrentUser(user);
+                         navigateToDashboard(user);
+                    } else {
+                        alert('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+                    }
+                };
+                 request.onerror = (e) => console.error("Login failed:", e.target.error);
+            });
+            
+            function navigateToDashboard(user) {
+                if (!user) { logout(); return; }
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+                
+                switch (user.role) {
+                    case 'farmer':
+                        loadFarmerDashboard();
+                        showPage('farmer-dashboard-page');
+                        break;
+                    case 'engineer':
+                        loadEngineerDashboard();
+                        showPage('engineer-dashboard-page');
+                        break;
+                    case 'admin':
+                        loadAdminDashboard();
+                        showPage('admin-dashboard-page');
+                        break;
+                    default:
+                        showPage('login-page');
+                }
+            }
+
+            // --- REGISTRATION ---
+            document.getElementById('register-role').addEventListener('change', (e) => {
+                document.getElementById('specialty-field').style.display = (e.target.value === 'engineer') ? 'block' : 'none';
+            });
+            
+            document.getElementById('register-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const role = document.getElementById('register-role').value;
+                const name = document.getElementById('register-name').value;
+                const newUser = {
+                    name: name,
+                    email: document.getElementById('register-email').value,
+                    password: document.getElementById('register-password').value,
+                    phone: document.getElementById('register-phone').value,
+                    province: document.getElementById('register-province').value,
+                    role: role,
+                    specialty: (role === 'engineer') ? document.getElementById('register-specialty').value : null,
+                    approved: (role === 'farmer'),
+                    banned: false,
+                    profileImg: `https://placehold.co/120x120/2c5e46/FFFFFF?text=${name.charAt(0)}`,
+                    hasUnreadAdminMessages: false, 
+                };
+
+                const transaction = db.transaction('users', 'readwrite');
+                transaction.objectStore('users').add(newUser);
+                transaction.oncomplete = () => {
+                    alert(role === 'farmer' ? 'تم تسجيل حسابك بنجاح!' : 'تم إرسال طلبك للإدارة.');
+                    showPage('login-page');
+                    e.target.reset();
+                };
+                transaction.onerror = (e) => {
+                    if (e.target.error.name === 'ConstraintError') alert('هذا البريد الإلكتروني مسجل بالفعل.');
+                    else console.error("Registration error:", e.target.error);
+                };
+            });
+            
+            
+            // --- GENERIC DB HELPERS ---
+            function getAllFromStore(storeName) {
+                 return new Promise((resolve, reject) => {
+                    if(!db) return reject("DB not initialized");
+                    const transaction = db.transaction(storeName, 'readonly');
+                    const store = transaction.objectStore(storeName);
+                    const request = store.getAll();
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+            function getById(storeName, id) {
+                 return new Promise((resolve, reject) => {
+                    if(!db) return reject("DB not initialized");
+                    const transaction = db.transaction(storeName, 'readonly');
+                    const store = transaction.objectStore(storeName);
+                    const request = store.get(id);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+            function updateRecord(storeName, record) {
+                return new Promise((resolve, reject) => {
+                    if(!db) return reject("DB not initialized");
+                    const transaction = db.transaction(storeName, 'readwrite');
+                    const store = transaction.objectStore(storeName);
+                    const request = store.put(record);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+            function addRecord(storeName, record) {
+                return new Promise((resolve, reject) => {
+                    if(!db) return reject("DB not initialized");
+                    const transaction = db.transaction(storeName, 'readwrite');
+                    const store = transaction.objectStore(storeName);
+                    const request = store.add(record);
+                    request.onsuccess = (e) => resolve(e.target.result);
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+            function deleteRecord(storeName, id) {
+                 return new Promise((resolve, reject) => {
+                    if(!db) return reject("DB not initialized");
+                    const transaction = db.transaction(storeName, 'readwrite');
+                    const store = transaction.objectStore(storeName);
+                    const request = store.delete(id);
+                    request.onsuccess = () => resolve();
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+            
+            
+            // --- DASHBOARDS LOADING ---
+            async function loadAdminDashboard() {
+                const users = await getAllFromStore('users');
+                const products = await getAllFromStore('products');
+                const consultations = await getAllFromStore('consultations');
+                const orders = await getAllFromStore('orders');
+                
+                document.getElementById('total-users-stat').textContent = users.length;
+                document.getElementById('total-products-stat').textContent = products.length;
+                document.getElementById('total-consultations-stat').textContent = consultations.length;
+                
+                let totalSales = orders.reduce((sum, order) => sum + order.totalPrice, 0);
+                document.getElementById('total-sales-stat').textContent = `${totalSales.toLocaleString()} د.ع`;
+                
+                await loadApprovals();
+                await loadAdminOrders();
+            }
+
+            async function loadFarmerDashboard() {
+                const user = getCurrentUser();
+                if(user) {
+                    const dbUser = await getById('users', user.id);
+                    document.getElementById('farmer-welcome').textContent = `أهلاً بك، ${dbUser.name}`;
+                    document.getElementById('farmer-inbox-indicator').style.display = dbUser.hasUnreadAdminMessages ? 'block' : 'none';
+                }
+            }
+
+            async function loadEngineerDashboard() {
+                const user = getCurrentUser();
+                document.getElementById('engineer-welcome').textContent = `أهلاً بك، مهندس ${user.name}`;
+                const allConsultations = await getAllFromStore('consultations');
+                const myConsultations = allConsultations.filter(c => c.engineerId === user.id);
+                
+                const pendingContainer = document.getElementById('consultation-requests-container');
+                const activeContainer = document.getElementById('engineer-active-consultations');
+                
+                const pending = myConsultations.filter(c => c.status === 'pending');
+                const active = myConsultations.filter(c => c.status === 'active');
+                
+                pendingContainer.innerHTML = pending.length > 0 ? pending.map(c => `<div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <div><strong>طلب من: ${c.farmerName}</strong><br><small class="text-muted">${new Date(c.createdAt).toLocaleString()}</small></div>
+                    <div><button class="btn btn-success btn-sm me-2 accept-consult-btn" data-id="${c.id}">قبول</button><button class="btn btn-danger btn-sm reject-consult-btn" data-id="${c.id}">رفض</button></div>
+                </div>`).join('') : '<p class="text-muted">لا توجد طلبات استشارة حالياً.</p>';
+                
+                activeContainer.innerHTML = active.length > 0 ? active.map(c => `<a href="#" class="list-group-item list-group-item-action open-chat-btn" data-consult-id="${c.id}">محادثة نشطة مع <strong>${c.farmerName}</strong></a>`).join('') : '<p class="text-muted">لا توجد استشارات نشطة حالياً.</p>';
+            }
+
+            // --- ADMIN VIEWS ---
+            document.querySelectorAll('.admin-nav').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll('.admin-nav.active').forEach(l => l.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    const targetView = e.currentTarget.dataset.target;
+                    showAdminView(targetView);
+                    
+                    switch(targetView) {
+                        case 'admin-approvals-view': loadApprovals(); break;
+                        case 'admin-products-view': loadProductsManagement(); break;
+                        case 'admin-users-view': loadUsersManagement(); break;
+                        case 'admin-db-view': loadDbManagementView(); break;
+                        case 'admin-orders-view': loadAdminOrders(); break;
+                    }
+                });
+            });
+            
+            async function loadApprovals() {
+                const allUsers = await getAllFromStore('users');
+                const pendingUsers = allUsers.filter(u => u.role === 'engineer' && u.approved === false);
+                const container = document.getElementById('approval-list');
+                document.getElementById('approvals-badge').textContent = pendingUsers.length || '';
+                
+                if (pendingUsers.length === 0) { container.innerHTML = '<p class="text-muted">لا توجد طلبات موافقة جديدة.</p>'; return; }
+                
+                container.innerHTML = `<table class="table table-striped"><thead><tr><th>الاسم</th><th>التخصص</th><th>البريد الإلكتروني</th><th>الإجراء</th></tr></thead><tbody>
+                    ${pendingUsers.map(user => `<tr>
+                        <td>${user.name}</td><td>${user.specialty}</td><td>${user.email}</td>
+                        <td>
+                            <button class="btn btn-sm btn-success approve-btn" data-id="${user.id}">موافقة</button>
+                            <button class="btn btn-sm btn-danger reject-btn" data-id="${user.id}">رفض</button>
+                        </td>
+                    </tr>`).join('')}</tbody></table>`;
+            }
+            
+            document.getElementById('approval-list').addEventListener('click', async (e) => {
+                const userId = parseInt(e.target.dataset.id);
+                if (e.target.classList.contains('approve-btn')) {
+                    const user = await getById('users', userId);
+                    user.approved = true;
+                    await updateRecord('users', user);
+                    alert(`تمت الموافقة على حساب المهندس ${user.name}`);
+                    loadApprovals();
+                }
+                if (e.target.classList.contains('reject-btn')) {
+                    if(confirm('هل أنت متأكد من رفض وحذف هذا الحساب؟')) {
+                        await deleteRecord('users', userId);
+                        alert('تم رفض وحذف الحساب.');
+                        loadApprovals();
+                    }
+                }
+            });
+
+            async function loadProductsManagement() {
+                const products = await getAllFromStore('products');
+                const container = document.getElementById('product-list');
+                 if (products.length === 0) {
+                    container.innerHTML = '<p class="text-muted">لم يتم إضافة أي منتجات بعد.</p>';
+                    return;
+                }
+                container.innerHTML = `
+                    <table class="table table-hover">
+                        <thead><tr><th>صورة</th><th>الاسم</th><th>السعر</th><th>الإجراءات</th></tr></thead>
+                        <tbody>
+                            ${products.map(p => `
+                                <tr>
+                                    <td><img src="${p.image || 'https://placehold.co/50x50/CCCCCC/FFFFFF?text=No+Img'}" alt="${p.name}" width="50" height="50" style="object-fit: cover; border-radius: 5px;"></td>
+                                    <td>${p.name}</td>
+                                    <td>${p.price.toLocaleString()} د.ع</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info edit-product-btn" data-id="${p.id}"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-sm btn-danger delete-product-btn" data-id="${p.id}"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+
+            document.getElementById('product-list').addEventListener('click', async (e) => {
+                if(e.target.closest('.edit-product-btn')) {
+                    const btn = e.target.closest('.edit-product-btn');
+                    const productId = parseInt(btn.dataset.id);
+                    const product = await getById('products', productId);
+                    document.getElementById('product-form').reset();
+                    document.getElementById('product-id').value = product.id;
+                    document.getElementById('product-name').value = product.name;
+                    document.getElementById('product-description').value = product.description;
+                    document.getElementById('product-price').value = product.price;
+                    document.getElementById('product-image-base64').value = product.image || '';
+                    const preview = document.getElementById('product-image-preview');
+                    if(product.image) {
+                        preview.src = product.image;
+                        preview.style.display = 'block';
+                    } else {
+                        preview.style.display = 'none';
+                    }
+                    document.getElementById('productModalLabel').textContent = 'تعديل المنتج';
+                    productModal.show();
+                }
+                if(e.target.closest('.delete-product-btn')) {
+                    const btn = e.target.closest('.delete-product-btn');
+                    const productId = parseInt(btn.dataset.id);
+                    if(confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                        await deleteRecord('products', productId);
+                        loadProductsManagement();
+                        loadAdminDashboard();
+                    }
+                }
+            });
+            
+             document.getElementById('add-product-btn').addEventListener('click', () => {
+                document.getElementById('product-form').reset();
+                document.getElementById('product-id').value = '';
+                document.getElementById('product-image-base64').value = '';
+                document.getElementById('product-image-preview').style.display = 'none';
+                document.getElementById('productModalLabel').textContent = 'إضافة منتج جديد';
+            });
+
+            document.getElementById('product-image-upload').addEventListener('change', (e) => {
+                 const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const preview = document.getElementById('product-image-preview');
+                        preview.src = event.target.result;
+                        preview.style.display = 'block';
+                        document.getElementById('product-image-base64').value = event.target.result;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            document.getElementById('product-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const productId = document.getElementById('product-id').value;
+                const productData = {
+                    name: document.getElementById('product-name').value,
+                    description: document.getElementById('product-description').value,
+                    price: parseFloat(document.getElementById('product-price').value),
+                    image: document.getElementById('product-image-base64').value,
+                };
+                
+                if (productId) {
+                    productData.id = parseInt(productId);
+                    await updateRecord('products', productData);
+                } else {
+                    await addRecord('products', productData);
+                }
+                
+                productModal.hide();
+                loadProductsManagement();
+                loadAdminDashboard();
+            });
+
+
+            async function loadAdminOrders() {
+                const orders = await getAllFromStore('orders');
+                const newOrders = orders.filter(o => o.status === 'new');
+                document.getElementById('orders-badge').textContent = newOrders.length || '';
+                const container = document.getElementById('order-list');
+                if(orders.length === 0) { container.innerHTML = '<p class="text-muted">لا توجد طلبات حالياً.</p>'; return; }
+
+                container.innerHTML = `<table class="table table-hover"><thead><tr><th>رقم الطلب</th><th>اسم المزارع</th><th>الإجمالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>
+                ${orders.map(order => `<tr>
+                    <td>${order.id}</td><td>${order.farmerName}</td><td>${order.totalPrice.toLocaleString()} د.ع</td>
+                    <td><span class="badge bg-${order.status === 'new' ? 'warning' : 'success'}">${order.status === 'new' ? 'جديد' : 'مكتمل'}</span></td>
+                    <td><button class="btn btn-sm btn-primary chat-farmer-btn" data-farmer-id="${order.farmerId}" data-farmer-name="${order.farmerName}">مراسلة المزارع</button></td>
+                </tr>`).join('')}</tbody></table>`;
+            }
+            
+            document.getElementById('order-list').addEventListener('click', async e => {
+                if (e.target.classList.contains('chat-farmer-btn')) {
+                    const farmerId = parseInt(e.target.dataset.farmerId);
+                    const farmer = await getById('users', farmerId);
+                    const chatSession = {
+                        chatRoomId: `admin-farmer_${farmerId}`,
+                        otherPartyName: farmer.name,
+                        otherPartyImg: farmer.profileImg,
+                        currentUserImg: getCurrentUser().profileImg || 'https://placehold.co/40x40/343a40/FFFFFF?text=A'
+                    };
+                    openChat(chatSession);
+                }
+            });
+
+            async function loadUsersManagement() {
+                const users = await getAllFromStore('users');
+                const container = document.getElementById('user-list');
+                container.innerHTML = `
+                    <table class="table table-hover">
+                        <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                        <tbody>
+                            ${users.map(user => `
+                                <tr>
+                                    <td>${user.name}</td>
+                                    <td>${user.email}</td>
+                                    <td>${user.role === 'farmer' ? 'مزارع' : 'مهندس'}</td>
+                                    <td>${user.banned ? '<span class="badge bg-danger">محظور</span>' : '<span class="badge bg-success">نشط</span>'}</td>
+                                    <td>
+                                        <button class="btn btn-sm ${user.banned ? 'btn-success' : 'btn-danger'} ban-user-btn" data-id="${user.id}">
+                                            <i class="fas ${user.banned ? 'fa-check-circle' : 'fa-ban'}"></i> ${user.banned ? 'رفع الحظر' : 'حظر'}
+                                        </button>
+                                        <button class="btn btn-sm btn-primary message-user-btn" data-id="${user.id}"><i class="fas fa-envelope"></i></button>
+                                    </td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+             document.getElementById('user-list').addEventListener('click', async (e) => {
+                if(e.target.closest('.ban-user-btn')) {
+                    const btn = e.target.closest('.ban-user-btn');
+                    const userId = parseInt(btn.dataset.id);
+                    const user = await getById('users', userId);
+                    user.banned = !user.banned;
+                    await updateRecord('users', user);
+                    alert(`تم ${user.banned ? 'حظر' : 'رفع الحظر عن'} المستخدم ${user.name}.`);
+                    loadUsersManagement();
+                }
+                 if(e.target.closest('.message-user-btn')) {
+                     alert("ميزة التواصل المباشر سيتم إضافتها لاحقاً.");
+                 }
+            });
+
+            async function loadDbManagementView() {
+                const accordion = document.getElementById('db-accordion');
+                accordion.innerHTML = '<p class="text-center"><i class="fas fa-spinner fa-spin"></i> جار التحميل...</p>';
+                const objectStoreNames = Array.from(db.objectStoreNames);
+                let html = '';
+
+                for (const storeName of objectStoreNames) {
+                    const data = await getAllFromStore(storeName);
+                    const fields = data.length > 0 ? Object.keys(data[0]) : ['-'];
+                    
+                    html += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading-${storeName}">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-${storeName}" aria-expanded="false" aria-controls="collapse-${storeName}">
+                            جدول: <strong>${storeName}</strong>&nbsp;(${data.length} سجلات)
+                        </button>
+                        </h2>
+                        <div id="collapse-${storeName}" class="accordion-collapse collapse" aria-labelledby="heading-${storeName}" data-bs-parent="#db-accordion">
+                        <div class="accordion-body table-responsive">
+                            <table class="table table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        ${fields.map(f => `<th>${f}</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.map(row => `
+                                        <tr>
+                                            ${fields.map(field => `<td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                <small>${String(row[field] || '').substring(0,100)}</small>
+                                            </td>`).join('')}
+                                        </tr>
+                                    `).join('') || `<tr><td colspan="${fields.length}" class="text-center text-muted">لا توجد بيانات</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
+                        </div>
+                    </div>
+                    `;
+                }
+                accordion.innerHTML = html;
+            }
+
+
+            // --- PROFILE MANAGEMENT ---
+            async function populateProfileModal(user) {
+                let dbUser = user;
+                if (user.role !== 'admin') { 
+                    dbUser = await getById('users', user.id);
+                }
+                
+                document.getElementById('profile-name').value = dbUser.name;
+                document.getElementById('profile-province').value = dbUser.province || 'غير محدد';
+                document.getElementById('profile-img-preview').src = dbUser.profileImg || `https://placehold.co/120x120/2c5e46/FFFFFF?text=${dbUser.name.charAt(0)}`;
+                
+                const isEngineer = dbUser.role === 'engineer';
+                document.getElementById('profile-specialty-container').style.display = isEngineer ? 'block' : 'none';
+                document.getElementById('profile-rating-container').style.display = isEngineer ? 'block' : 'none';
+                
+                if(isEngineer) { document.getElementById('profile-specialty').value = dbUser.specialty; }
+                profileModal.show();
+            }
+
+            ['farmer-profile-btn', 'engineer-profile-btn', 'admin-profile-btn'].forEach(id => {
+                document.getElementById(id).addEventListener('click', () => populateProfileModal(getCurrentUser()));
+            });
+
+            document.getElementById('change-profile-pic-btn').addEventListener('click', () => {
+                document.getElementById('profile-img-upload').click();
+            });
+
+             document.getElementById('profile-img-upload').addEventListener('change', (e) => {
+                 const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        document.getElementById('profile-img-preview').src = event.target.result;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            document.getElementById('save-profile-btn').addEventListener('click', async () => {
+                const user = getCurrentUser();
+                let dbUser;
+                if (user.role === 'admin') {
+                    dbUser = user; // Admin is not in DB, but we allow image change
+                } else {
+                    dbUser = await getById('users', user.id);
+                }
+
+                dbUser.name = document.getElementById('profile-name').value;
+                dbUser.province = document.getElementById('profile-province').value;
+                dbUser.profileImg = document.getElementById('profile-img-preview').src;
+
+                if (user.role !== 'admin') {
+                    await updateRecord('users', dbUser);
+                }
+                setCurrentUser(dbUser); // Update session for all roles
+                alert('تم تحديث الملف الشخصي بنجاح!');
+                profileModal.hide();
+                navigateToDashboard(dbUser);
+            });
+
+
+            // --- FARMER: ACTIONS ---
+            document.getElementById('farmer-inbox-btn').addEventListener('click', () => {
+                const farmer = getCurrentUser();
+                const chatSession = {
+                    chatRoomId: `admin-farmer_${farmer.id}`,
+                    otherPartyName: 'الإدارة'
+                };
+                openChat(chatSession);
+            });
+            
+            document.getElementById('request-consultation-btn').addEventListener('click', async () => {
+                const allUsers = await getAllFromStore('users');
+                const engineers = allUsers.filter(u => u.role === 'engineer' && u.approved && !u.banned);
+                const container = document.getElementById('engineer-list-modal-body');
+                if(engineers.length === 0) { container.innerHTML = '<p class="text-muted">لا يوجد مهندسون متاحون حالياً.</p>'; return; }
+                container.innerHTML = engineers.map(eng => `<div class="card mb-3"><div class="card-body d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <img src="${eng.profileImg || 'https://placehold.co/60x60/2c5e46/FFFFFF?text=Eng'}" class="rounded-circle me-3" style="width: 60px; height: 60px; object-fit: cover;" alt="${eng.name}">
+                        <div>
+                            <h5 class="mb-0">${eng.name}</h5>
+                            <p class="mb-0 text-muted">${eng.specialty}</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-success send-request-btn" data-id="${eng.id}">إرسال طلب</button>
+                </div></div>`).join('');
+            });
+
+            document.getElementById('engineer-list-modal-body').addEventListener('click', async e => {
+                if(e.target.classList.contains('send-request-btn')){
+                    const engineerId = parseInt(e.target.dataset.id);
+                    const farmer = getCurrentUser();
+                    const engineer = await getById('users', engineerId);
+
+                    const consultation = {
+                        farmerId: farmer.id,
+                        farmerName: farmer.name,
+                        engineerId: engineer.id,
+                        engineerName: engineer.name,
+                        status: 'pending',
+                        createdAt: new Date(),
+                    };
+                    await addRecord('consultations', consultation);
+                    alert(`تم إرسال طلب استشارة للمهندس ${engineer.name}.`);
+                    engineerListModal.hide();
+                }
+            });
+            
+            document.getElementById('view-my-consultations-btn').addEventListener('click', async () => {
+                const farmer = getCurrentUser();
+                const allConsultations = await getAllFromStore('consultations');
+                const myConsultations = allConsultations.filter(c => c.farmerId === farmer.id);
+                const container = document.getElementById('consultations-history-body');
+
+                if(myConsultations.length === 0) { container.innerHTML = '<p class="text-center text-muted">لا يوجد لديك أي استشارات سابقة.</p>'; consultationsModal.show(); return; }
+                
+                const pending = myConsultations.filter(c => c.status === 'pending').map(c => `<li>استشارة مع ${c.engineerName} - <span class="badge bg-warning">قيد الانتظار</span></li>`).join('');
+                const active = myConsultations.filter(c => c.status === 'active').map(c => `<li>استشارة مع ${c.engineerName} - <span class="badge bg-primary">نشطة</span> <button class="btn btn-sm btn-info open-chat-btn" data-consult-id="${c.id}">فتح المحادثة</button></li>`).join('');
+                const completed = myConsultations.filter(c => c.status === 'completed').map(c => `<li>استشارة مع ${c.engineerName} - <span class="badge bg-success">مكتملة</span></li>`).join('');
+                const rejected = myConsultations.filter(c => c.status === 'rejected').map(c => `<li>استشارة مع ${c.engineerName} - <span class="badge bg-danger">ملغاة</span></li>`).join('');
+
+                container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6"><h4>قيد الانتظار</h4><ul class="list-unstyled">${pending || '<p class="text-muted">لا يوجد</p>'}</ul></div>
+                        <div class="col-md-6"><h4>نشطة</h4><ul class="list-unstyled">${active || '<p class="text-muted">لا يوجد</p>'}</ul></div>
+                        <div class="col-md-6"><h4>مكتملة</h4><ul class="list-unstyled">${completed || '<p class="text-muted">لا يوجد</p>'}</ul></div>
+                        <div class="col-md-6"><h4>ملغاة</h4><ul class="list-unstyled">${rejected || '<p class="text-muted">لا يوجد</p>'}</ul></div>
+                    </div>`;
+                consultationsModal.show();
+            });
+
+            document.getElementById('consultations-history-body').addEventListener('click', async e => {
+                 if (e.target.classList.contains('open-chat-btn')) {
+                    const consultId = parseInt(e.target.dataset.consultId);
+                    const consult = await getById('consultations', consultId);
+                    if(consult) {
+                        const engineer = await getById('users', consult.engineerId);
+                        const chatSession = {
+                            chatRoomId: `consultation_${consult.id}`,
+                            otherPartyName: consult.engineerName,
+                            originalConsultation: consult,
+                            otherPartyImg: engineer.profileImg,
+                            currentUserImg: getCurrentUser().profileImg
+                        };
+                        consultationsModal.hide();
+                        openChat(chatSession);
+                    }
+                }
+            });
+
+            // --- SHOP & CART ---
+            function getCart() {
+                try {
+                    const cart = sessionStorage.getItem('cart');
+                    return cart ? JSON.parse(cart) : {};
+                } catch(e) { return {}; }
+            }
+            function saveCart(cart) {
+                sessionStorage.setItem('cart', JSON.stringify(cart));
+                updateCartCount();
+            }
+            function updateCartCount(){
+                const cart = getCart();
+                const count = Object.keys(cart).length;
+                document.querySelector('.cart-count').textContent = count;
+            }
+
+            document.getElementById('go-to-shop-btn').addEventListener('click', () => { loadShop(); showPage('shop-page'); });
+            document.getElementById('engineer-go-to-shop-btn').addEventListener('click', () => { loadShop(); showPage('shop-page'); });
+            document.getElementById('back-to-dashboard-btn').addEventListener('click', () => navigateToDashboard(getCurrentUser()));
+            
+            async function loadShop() {
+                const products = await getAllFromStore('products');
+                const container = document.getElementById('shop-products-container');
+                const currentUser = getCurrentUser();
+                document.getElementById('cart-btn').style.display = currentUser.role === 'farmer' ? 'block' : 'none';
+                
+                if (products.length === 0) { container.innerHTML = '<p class="text-muted text-center col-12">المتجر فارغ حالياً.</p>'; return; }
+                
+                container.innerHTML = products.map(p => `<div class="col-md-6 col-lg-4"><div class="card h-100">
+                    <img src="${p.image || 'https://placehold.co/400x300/CCCCCC/FFFFFF?text=No+Img'}" class="card-img-top" alt="${p.name}">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">${p.name}</h5>
+                        <p class="card-text flex-grow-1">${p.description}</p>
+                        <p class="card-text fs-5 text-success">${p.price.toLocaleString()} د.ع</p>
+                        ${currentUser.role === 'farmer' ? `<button class="btn btn-primary mt-auto add-to-cart-btn" data-id="${p.id}">أضف للسلة</button>` : ''}
+                    </div></div></div>`).join('');
+                if (currentUser.role === 'farmer') updateCartCount();
+            }
+
+            document.getElementById('shop-products-container').addEventListener('click', async e => {
+                if (e.target.classList.contains('add-to-cart-btn')) {
+                    const productId = parseInt(e.target.dataset.id);
+                    const cart = getCart();
+                    cart[productId] = (cart[productId] || 0) + 1;
+                    saveCart(cart);
+                    const product = await getById('products', productId);
+                    alert(`تم إضافة "${product.name}" إلى السلة.`);
+                }
+            });
+            
+            document.getElementById('cart-btn').addEventListener('click', renderCart);
+            async function renderCart() {
+                const cart = getCart();
+                const productIds = Object.keys(cart).map(id => parseInt(id));
+                const container = document.getElementById('cart-items-container');
+                const totalEl = document.getElementById('cart-total');
+                if (productIds.length === 0) {
+                    container.innerHTML = '<p class="text-muted text-center">سلة التسوق فارغة.</p>';
+                    totalEl.textContent = 0;
+                    return;
+                }
+
+                const allProducts = await getAllFromStore('products');
+                const productsInCart = allProducts.filter(p => productIds.includes(p.id));
+                let total = 0;
+                container.innerHTML = `<table class="table"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>
+                ${productsInCart.map(p => {
+                    const quantity = cart[p.id];
+                    const subtotal = p.price * quantity;
+                    total += subtotal;
+                    return `<tr><td>${p.name}</td><td>${quantity}</td><td>${p.price.toLocaleString()}</td><td>${subtotal.toLocaleString()}</td></tr>`;
+                }).join('')}</tbody></table>`;
+                totalEl.textContent = total.toLocaleString();
+            }
+
+            document.getElementById('submit-order-btn').addEventListener('click', async () => {
+                const cart = getCart();
+                const farmer = getCurrentUser();
+                if(Object.keys(cart).length === 0) { alert('سلة التسوق فارغة!'); return; }
+                
+                const allProducts = await getAllFromStore('products');
+                let totalPrice = 0;
+                const items = allProducts
+                    .filter(p => cart[p.id])
+                    .map(p => {
+                        totalPrice += p.price * cart[p.id];
+                        return { productId: p.id, name: p.name, quantity: cart[p.id], price: p.price };
+                    });
+
+                const order = {
+                    farmerId: farmer.id,
+                    farmerName: farmer.name,
+                    items: items,
+                    totalPrice: totalPrice,
+                    status: 'new', // new, completed
+                    createdAt: new Date(),
+                };
+                
+                await addRecord('orders', order);
+                alert('تم إرسال طلبك بنجاح إلى المدير.');
+                saveCart({}); // Clear cart
+                cartModal.hide();
+                loadAdminDashboard(); // for admin badge
+            });
+
+            // --- ENGINEER DASHBOARD ACTIONS ---
+            document.getElementById('consultation-requests-container').addEventListener('click', async e => {
+                const consultId = parseInt(e.target.dataset.id);
+                const consult = await getById('consultations', consultId);
+                if (e.target.classList.contains('accept-consult-btn')) {
+                   consult.status = 'active';
+                   await updateRecord('consultations', consult);
+                   alert('تم قبول الاستشارة. يمكنك الآن بدء المحادثة.');
+                }
+                 if (e.target.classList.contains('reject-consult-btn')) {
+                   consult.status = 'rejected';
+                   await updateRecord('consultations', consult);
+                   alert('تم رفض الاستشارة.');
+                }
+                loadEngineerDashboard();
+            });
+
+            // --- CHAT & CONSULTATIONS ---
+            let currentChatSession = null;
+            let currentChatInterval = null;
+
+            async function openChat(chatSession) {
+                currentChatSession = chatSession;
+                showPage('chat-page');
+                const currentUser = getCurrentUser();
+                document.getElementById('chat-with-name').textContent = `محادثة مع ${chatSession.otherPartyName}`;
+                
+                const isConsultationChat = chatSession.chatRoomId.startsWith('consultation_');
+                document.getElementById('end-consultation-btn').style.display = (isConsultationChat && currentUser.role === 'farmer') ? 'block' : 'none';
+
+                loadChatMessages(chatSession.chatRoomId);
+
+                // Mark messages as read if farmer opens chat with admin
+                if (currentUser.role === 'farmer' && chatSession.chatRoomId.startsWith('admin-farmer_')) {
+                    const farmer = await getById('users', currentUser.id);
+                    if (farmer.hasUnreadAdminMessages) {
+                        farmer.hasUnreadAdminMessages = false;
+                        await updateRecord('users', farmer);
+                        document.getElementById('farmer-inbox-indicator').style.display = 'none';
+                    }
+                }
+
+                if (currentChatInterval) clearInterval(currentChatInterval);
+                currentChatInterval = setInterval(() => loadChatMessages(chatSession.chatRoomId, true), 3000);
+            }
+
+            async function loadChatMessages(chatRoomId, silent = false) {
+                const chatBox = document.getElementById('chat-box');
+                if (!silent) chatBox.innerHTML = '';
+                
+                const transaction = db.transaction('messages', 'readonly');
+                const store = transaction.objectStore('messages');
+                const index = store.index('chatRoomId');
+                const request = index.getAll(chatRoomId);
+
+                request.onsuccess = () => {
+                     const messages = request.result;
+                     const currentUser = getCurrentUser();
+                     chatBox.innerHTML = messages.map(msg => {
+                         const isSent = msg.senderId === currentUser.id;
+                         const senderImg = isSent ? (currentChatSession.currentUserImg || 'https://placehold.co/40x40/2c5e46/FFFFFF?text=Me') 
+                                                : (currentChatSession.otherPartyImg || 'https://placehold.co/40x40/ced4da/FFFFFF?text=?');
+
+                         let contentHtml = '';
+                         if(msg.type === 'text') {
+                            contentHtml = msg.content;
+                         } else if (msg.type === 'image') {
+                            contentHtml = `<img src="${msg.content}" class="img-fluid rounded chat-image" alt="صورة مرسلة">`;
+                         }
+                         
+                         const messageRowClass = isSent ? 'sent' : 'received';
+                         const profilePicHtml = `<img src="${senderImg}" class="rounded-circle align-self-start" style="width: 40px; height: 40px; object-fit: cover;">`;
+                         const messageBubbleHtml = `
+                            <div class="chat-bubble ${messageRowClass} mx-2">
+                                ${contentHtml}
+                                <div class="text-muted" style="font-size: 0.7rem; text-align: ${isSent ? 'right' : 'left'}; margin-top: 5px;">${new Date(msg.timestamp).toLocaleTimeString()}</div>
+                            </div>
+                         `;
+
+                         return `
+                            <div class="chat-message-row ${messageRowClass}">
+                                ${!isSent ? profilePicHtml : ''}
+                                ${messageBubbleHtml}
+                                ${isSent ? profilePicHtml : ''}
+                            </div>
+                         `;
+                     }).join('');
+                     if(!silent) chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            }
+            
+            document.getElementById('chat-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const input = document.getElementById('chat-message-input');
+                if (!input.value.trim() || !currentChatSession) return;
+                
+                const currentUser = getCurrentUser();
+                const message = { chatRoomId: currentChatSession.chatRoomId, senderId: currentUser.id, content: input.value, type: 'text', timestamp: new Date() };
+                await addRecord('messages', message);
+
+                // If admin sends message to farmer, mark it as unread for the farmer
+                if (currentUser.role === 'admin' && currentChatSession.chatRoomId.startsWith('admin-farmer_')) {
+                    const farmerId = parseInt(currentChatSession.chatRoomId.split('_')[1]);
+                    const farmer = await getById('users', farmerId);
+                    if (farmer) {
+                        farmer.hasUnreadAdminMessages = true;
+                        await updateRecord('users', farmer);
+                    }
+                }
+                
+                input.value = '';
+                loadChatMessages(currentChatSession.chatRoomId);
+            });
+            
+            document.getElementById('chat-image-upload').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if(!file || !currentChatSession) return;
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    const message = { chatRoomId: currentChatSession.chatRoomId, senderId: getCurrentUser().id, content: event.target.result, type: 'image', timestamp: new Date() };
+                    await addRecord('messages', message);
+                    loadChatMessages(currentChatSession.chatRoomId);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('back-from-chat-btn').addEventListener('click', () => {
+                if(currentChatInterval) clearInterval(currentChatInterval);
+                currentChatInterval = null; currentChatSession = null;
+                navigateToDashboard(getCurrentUser());
+            });
+
+            document.getElementById('end-consultation-btn').addEventListener('click', async () => {
+                if(confirm('هل أنت متأكد من إنهاء هذه الاستشارة؟')) {
+                    const consultation = currentChatSession.originalConsultation;
+                    consultation.status = 'completed';
+                    await updateRecord('consultations', consultation);
+                    if(currentChatInterval) clearInterval(currentChatInterval);
+                    alert('تم إنهاء الاستشارة. يمكنك الآن تقييم المهندس.');
+                    
+                    document.getElementById('rating-engineer-name').textContent = consultation.engineerName;
+                    document.getElementById('rating-consultation-id').value = consultation.id;
+                    document.getElementById('rating-engineer-id').value = consultation.engineerId;
+                    ratingModal.show();
+                    
+                    navigateToDashboard(getCurrentUser());
+                }
+            });
+            
+            // Rating logic
+            let currentRating = 0;
+            const stars = document.querySelectorAll('#star-rating .fa-star');
+            stars.forEach(star => {
+                star.addEventListener('mouseover', e => {
+                    const value = e.target.dataset.value;
+                    stars.forEach(s => s.classList.toggle('filled', s.dataset.value <= value));
+                });
+                star.addEventListener('mouseout', () => {
+                    stars.forEach(s => s.classList.toggle('filled', s.dataset.value <= currentRating));
+                });
+                star.addEventListener('click', e => {
+                    currentRating = e.target.dataset.value;
+                    document.getElementById('submit-rating-btn').disabled = false;
+                });
+            });
+
+            document.getElementById('submit-rating-btn').addEventListener('click', async () => {
+                const rating = {
+                    consultationId: parseInt(document.getElementById('rating-consultation-id').value),
+                    engineerId: parseInt(document.getElementById('rating-engineer-id').value),
+                    farmerId: getCurrentUser().id,
+                    rating: currentRating,
+                    timestamp: new Date()
+                };
+                await addRecord('ratings', rating);
+                alert('شكراً لتقييمك!');
+                ratingModal.hide();
+                currentRating = 0;
+                stars.forEach(s => s.classList.remove('filled'));
+            });
+
+            document.getElementById('engineer-active-consultations').addEventListener('click', async (e) => {
+                if (e.target.classList.contains('open-chat-btn')) {
+                    e.preventDefault();
+                    const consultId = parseInt(e.target.dataset.consultId);
+                    const consult = await getById('consultations', consultId);
+                    if (consult) {
+                         const farmer = await getById('users', consult.farmerId);
+                        const chatSession = {
+                            chatRoomId: `consultation_${consult.id}`,
+                            otherPartyName: consult.farmerName,
+                            originalConsultation: consult,
+                            otherPartyImg: farmer.profileImg,
+                            currentUserImg: getCurrentUser().profileImg
+                        };
+                        openChat(chatSession);
+                    }
+                }
+            });
+
+            // Initial Load
+            initDB().then(() => {
+                const user = getCurrentUser();
+                if (user) { navigateToDashboard(user); } else { showPage('login-page'); }
+            }).catch(error => {
+                console.error("Failed to initialize DB:", error);
+                alert("حدث خطأ فادح في قاعدة البيانات. يرجى محاولة تحديث الصفحة.");
+            });
+
+        });
+    </script>
+
+</body>
+</html>
